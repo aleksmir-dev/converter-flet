@@ -1,0 +1,23 @@
+[project]
+name = "video-converter"
+version = "1.0.0"
+description = "Конвертер видео (ffmpeg) на Flet: любой формат в любой, без потери качества"
+requires-python = ">=3.10"
+dependencies = [
+    "flet==1.1.4",
+]
+
+[tool.flet]
+org = "com.aleks"
+product = "Video Converter"
+company = "Aleks"
+copyright = "Copyright (c) 2026 Aleks"
+
+[tool.flet.app]
+path = "."
+
+[tool.flet.windows]
+exe_name = "video-converter"
+
+[tool.flet.build]
+compile_app_packages = false
