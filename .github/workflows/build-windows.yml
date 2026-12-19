@@ -14,7 +14,7 @@ on:
       - "v*"
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -130,11 +130,18 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup завершился с кодом $LASTEXITCODE" }
           Get-ChildItem dist\*.exe | Select-Object Name, @{n='МБ';e={[math]::Round($_.Length/1MB,1)}} | Format-Table -AutoSize
 
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: VideoConverter-${{ github.event.inputs.version || github.ref_name }}
-          path: |
-            dist/*.zip
-            dist/*Setup*.exe
-          retention-days: 90
+      - name: Publish release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $ver = "${{ github.event.inputs.version || github.ref_name }}"
+          if ($ver -match '^v?\d+\.\d+') { $ver = $ver.TrimStart('v') } else { $ver = "1.0.0" }
+          gh release delete "v$ver" --yes --cleanup-tag 2>$null
+          gh release create "v$ver" `
+            "dist/VideoConverter-Setup-$ver.exe" `
+            "dist/VideoConverter-portable-$ver.zip" `
+            --title "Video Converter $ver" `
+            --notes "Video Converter $ver" `
+            --latest
+
